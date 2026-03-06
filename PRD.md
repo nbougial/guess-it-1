@@ -18,7 +18,7 @@ Development approach must be TDD and architecture must follow an FSM design.
 
 ## Scope (MVP)
 - Input: path to a text file (example: `data.txt`) passed as a CLI argument.
-- Output: all four metrics printed in a readable format.
+- Output: all four metrics printed in a readable format, rounded to the nearest integer.
 - File format: one numeric value per line (or whitespace-separated numeric values).
 - Use population formulas for variance and standard deviation (`n` denominator).
 - Handle invalid input with clear error messages.
@@ -35,6 +35,7 @@ Development approach must be TDD and architecture must follow an FSM design.
    - median
    - variance
    - standard deviation
+   - each value rounded to the nearest integer in CLI output
 3. Program reads all numeric values from the provided file.
 4. Program validates:
    - File exists and is readable.
@@ -83,10 +84,10 @@ Development approach must be TDD and architecture must follow an FSM design.
 - Example:
   - `go run main.go data.txt`
 - Output format (example):
-  - `Average: 14.5`
-  - `Median: 13.5`
-  - `Variance: ...`
-  - `Standard Deviation: ...`
+  - `Average: 15`
+  - `Median: 14`
+  - `Variance: 5`
+  - `Standard Deviation: 2`
 
 ## Acceptance Criteria
 1. Given `data.txt` containing:
@@ -95,10 +96,10 @@ Development approach must be TDD and architecture must follow an FSM design.
    - `3`
    - `4`
    running `go run main.go data.txt` outputs:
-   - Average: `2.5`
-   - Median: `2.5`
-   - Variance: `1.25`
-   - Standard Deviation: `1.1180339887...`
+   - Average: `3`
+   - Median: `3`
+   - Variance: `1`
+   - Standard Deviation: `1`
 2. Missing file path argument returns a clear error and non-zero exit.
 3. Non-existent file returns a clear error and non-zero exit.
 4. Empty file (or file with no valid numbers) returns a clear error and non-zero exit.

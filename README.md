@@ -6,6 +6,8 @@
 - Variance (population, denominator `n`)
 - Standard Deviation (population)
 
+The printed results are rounded to the nearest integer.
+
 The implementation follows:
 - TDD (tests-first workflow)
 - FSM architecture for CLI execution flow
@@ -42,10 +44,10 @@ go run main.go data.txt
 Example output:
 
 ```txt
-Average: 2.5
-Median: 2.5
-Variance: 1.25
-Standard Deviation: 1.118033988749895
+Average: 3
+Median: 3
+Variance: 1
+Standard Deviation: 1
 ```
 
 ## Input Format
