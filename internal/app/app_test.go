@@ -3,12 +3,19 @@ package app
 import (
 	"io"
 	"os"
+	"strings"
 	"testing"
 )
 
 func TestRunReturnsNonZeroWhenArgumentMissing(t *testing.T) {
-	if got := Run(nil); got == 0 {
-		t.Fatalf("Run(nil) = %d, want non-zero", got)
+	stderr := captureStderr(t, func() {
+		if got := Run(nil); got == 0 {
+			t.Fatalf("Run(nil) = %d, want non-zero", got)
+		}
+	})
+
+	if !strings.Contains(stderr, "expected exactly one argument") {
+		t.Fatalf("stderr = %q, want it to contain %q", stderr, "expected exactly one argument")
 	}
 }
 
@@ -19,8 +26,14 @@ func TestRunReturnsNonZeroWhenArgumentCountIsInvalid(t *testing.T) {
 }
 
 func TestRunReturnsNonZeroForMissingFile(t *testing.T) {
-	if got := Run([]string{"does-not-exist.txt"}); got == 0 {
-		t.Fatalf("Run([does-not-exist.txt]) = %d, want non-zero", got)
+	stderr := captureStderr(t, func() {
+		if got := Run([]string{"does-not-exist.txt"}); got == 0 {
+			t.Fatalf("Run([does-not-exist.txt]) = %d, want non-zero", got)
+		}
+	})
+
+	if !strings.Contains(stderr, "file not found") {
+		t.Fatalf("stderr = %q, want it to contain %q", stderr, "file not found")
 	}
 }
 
@@ -101,6 +114,34 @@ func captureStdout(t *testing.T, fn func()) string {
 		t.Fatalf("writePipe.Close() error = %v", err)
 	}
 	os.Stdout = originalStdout
+
+	output, err := io.ReadAll(readPipe)
+	if err != nil {
+		t.Fatalf("ReadAll() error = %v", err)
+	}
+	if err := readPipe.Close(); err != nil {
+		t.Fatalf("readPipe.Close() error = %v", err)
+	}
+
+	return string(output)
+}
+
+func captureStderr(t *testing.T, fn func()) string {
+	t.Helper()
+
+	originalStderr := os.Stderr
+	readPipe, writePipe, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("os.Pipe() error = %v", err)
+	}
+
+	os.Stderr = writePipe
+	fn()
+
+	if err := writePipe.Close(); err != nil {
+		t.Fatalf("writePipe.Close() error = %v", err)
+	}
+	os.Stderr = originalStderr
 
 	output, err := io.ReadAll(readPipe)
 	if err != nil {

@@ -11,7 +11,13 @@ import (
 func ReadFile(path string) (string, error) {
 	content, err := os.ReadFile(path)
 	if err != nil {
-		return "", fmt.Errorf("error: failed to read file %q: %w", path, err)
+		if os.IsNotExist(err) {
+			return "", fmt.Errorf("error: file not found: %q", path)
+		}
+		if os.IsPermission(err) {
+			return "", fmt.Errorf("error: permission denied reading file: %q", path)
+		}
+		return "", fmt.Errorf("error: failed to read file: %q", path)
 	}
 	return string(content), nil
 }

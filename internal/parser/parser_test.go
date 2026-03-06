@@ -30,6 +30,9 @@ func TestReadFile(t *testing.T) {
 		if err == nil {
 			t.Fatal("ReadFile() error = nil, want non-nil")
 		}
+		if !strings.Contains(err.Error(), "file not found") {
+			t.Fatalf("ReadFile() error = %q, want message to contain %q", err.Error(), "file not found")
+		}
 	})
 }
 
