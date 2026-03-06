@@ -1,6 +1,7 @@
 package app
 
 import (
+	"io"
 	"os"
 	"testing"
 )
@@ -39,8 +40,37 @@ func TestRunReturnsNonZeroForEmptyFile(t *testing.T) {
 
 func TestRunReturnsZeroForValidInputFile(t *testing.T) {
 	path := writeTempFile(t, "1\n2\n3\n4\n")
-	if got := Run([]string{path}); got != 0 {
-		t.Fatalf("Run([valid file]) = %d, want 0", got)
+	output := captureStdout(t, func() {
+		if got := Run([]string{path}); got != 0 {
+			t.Fatalf("Run([valid file]) = %d, want 0", got)
+		}
+	})
+
+	want := "" +
+		"Average: 3\n" +
+		"Median: 3\n" +
+		"Variance: 1\n" +
+		"Standard Deviation: 1\n"
+	if output != want {
+		t.Fatalf("output = %q, want %q", output, want)
+	}
+}
+
+func TestRunRoundsOutputToNearestInteger(t *testing.T) {
+	path := writeTempFile(t, "2\n3\n4\n10\n")
+	output := captureStdout(t, func() {
+		if got := Run([]string{path}); got != 0 {
+			t.Fatalf("Run([rounding file]) = %d, want 0", got)
+		}
+	})
+
+	want := "" +
+		"Average: 5\n" +
+		"Median: 4\n" +
+		"Variance: 10\n" +
+		"Standard Deviation: 3\n"
+	if output != want {
+		t.Fatalf("output = %q, want %q", output, want)
 	}
 }
 
@@ -53,4 +83,32 @@ func writeTempFile(t *testing.T, content string) string {
 		t.Fatalf("WriteFile() error = %v", err)
 	}
 	return path
+}
+
+func captureStdout(t *testing.T, fn func()) string {
+	t.Helper()
+
+	originalStdout := os.Stdout
+	readPipe, writePipe, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("os.Pipe() error = %v", err)
+	}
+
+	os.Stdout = writePipe
+	fn()
+
+	if err := writePipe.Close(); err != nil {
+		t.Fatalf("writePipe.Close() error = %v", err)
+	}
+	os.Stdout = originalStdout
+
+	output, err := io.ReadAll(readPipe)
+	if err != nil {
+		t.Fatalf("ReadAll() error = %v", err)
+	}
+	if err := readPipe.Close(); err != nil {
+		t.Fatalf("readPipe.Close() error = %v", err)
+	}
+
+	return string(output)
 }
