@@ -96,9 +96,17 @@ go test ./...
 
 ```text
 math-skills/
-├── PRD.md
 ├── README.md
 ├── data.txt
+├── docs/
+│   ├── PRD.md
+│   ├── ai-log.md
+│   └── tasks/
+│       ├── TASK-01-foundation-and-fsm.md
+│       ├── TASK-02-parser-and-validation.md
+│       ├── TASK-03-statistics-engine.md
+│       ├── TASK-04-cli-integration-and-output.md
+│       └── TASK-05-testing-and-polish.md
 ├── go.mod
 ├── main.go
 └── internal/
@@ -123,4 +131,4 @@ math-skills/
 - `internal/fsm/fsm.go`: state model and transition rules
 - `internal/parser/parser.go`: file token parsing to numbers
 - `internal/stats/stats.go`: statistics calculations
-- `PRD.md`: product requirements and milestones
+- `docs/PRD.md`: product requirements and milestones
