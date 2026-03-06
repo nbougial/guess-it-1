@@ -100,3 +100,19 @@ Implemented Task 03 statistics engine:
   - non-mutation of input slice in median calculation
 - Formatted code and verified test suite passes using temporary cache:
   - `GOCACHE=/tmp/go-build-cache-mathskills go test ./...`
+
+### User
+`perfect, now start working task 4`
+
+### Assistant
+Implemented Task 04 CLI integration and rounded output:
+- Updated `internal/app/app.go` to integrate stats computation into FSM flow:
+  - `ComputeStats` now calculates average, median, variance, and standard deviation via `internal/stats`.
+  - `RenderOutput` now prints results in required format with rounded integer values.
+- Added rounding using `math.Round` before printing integer outputs.
+- Expanded `internal/app/app_test.go` to verify:
+  - exact output labels and order
+  - rounded integer output behavior
+  - existing error-path behavior still returns non-zero
+- Formatted code and ran full test suite successfully with:
+  - `GOCACHE=/tmp/go-build-cache-mathskills go test ./...`
