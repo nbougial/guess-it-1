@@ -35,3 +35,49 @@ Executed requested documentation restructure:
 - Moved `PRD.md` to `docs/PRD.md`
 - Added task breakdown files in `docs/tasks/`
 - Added this file `docs/ai-log.md` with the conversation log
+
+### User
+`keep in mind that i want the main.go file, as short as possible. all the validation prossess will be held in different functions outside of the main. is that clear?`
+
+### Assistant
+Confirmed and aligned implementation approach:
+- Keep `main.go` minimal.
+- Move validation and flow logic outside `main`.
+
+### User
+`start working task_01, and also write the tests`
+
+### Assistant
+Implemented Task 01 foundation and tests:
+- Added minimal `main.go` that only calls `app.Run`.
+- Added `internal/fsm` with states, deterministic transitions, and machine wrapper.
+- Added FSM tests for success path, error path, and terminal-state behavior.
+- Added `internal/app` skeleton with argument-count validation outside `main`.
+- Added app tests for exit-code behavior.
+- Ran formatting and test suite successfully using workspace-local `GOCACHE`.
+
+### User
+`ok, now start working on task02`
+
+### Assistant
+Implemented Task 02 (parser and validation):
+- Added `internal/parser/parser.go` with:
+  - `ReadFile(path string)`
+  - `ParseNumbers(raw string)`
+  - `ValidateNumbers(numbers []float64)`
+- Updated `internal/app/app.go` to execute FSM states with real actions for:
+  - `Start` (argument validation)
+  - `LoadFile` (file read)
+  - `ParseNumbers` (token parsing)
+  - `ValidateData` (data presence validation)
+- Kept `main.go` minimal; validation remains outside `main`.
+- Added parser tests in `internal/parser/parser_test.go`.
+- Expanded app tests in `internal/app/app_test.go` for:
+  - missing args
+  - invalid arg count
+  - missing file
+  - invalid token file
+  - empty file
+  - valid file
+- Formatted code and verified tests pass.
+- Used `/tmp/go-build-cache-mathskills` for `GOCACHE` to avoid creating `.cache/` in the repo.
