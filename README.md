@@ -7,6 +7,7 @@
 - Standard Deviation (population)
 
 The printed results are rounded to the nearest integer.
+Rounding uses `math.Round` behavior.
 
 The implementation follows:
 - TDD (tests-first workflow)
@@ -22,7 +23,7 @@ The implementation follows:
 
 ## Requirements
 
-- Go installed (1.20+ recommended)
+- Go installed (`go 1.25.6` as declared in `go.mod`)
 
 ## Usage
 
@@ -71,6 +72,13 @@ The program returns a non-zero exit code for:
 - Unreadable/non-existent file
 - Non-numeric values in file
 - Empty file or file with no valid numeric values
+
+Current error text examples:
+- `error: expected exactly one argument: input file path`
+- `error: file not found: "does-not-exist.txt"`
+- `error: permission denied reading file: "data.txt"`
+- `error: invalid numeric token at position 3: "abc"`
+- `error: input file has no numeric values`
 
 ## FSM Flow
 
