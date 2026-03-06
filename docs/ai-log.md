@@ -116,3 +116,20 @@ Implemented Task 04 CLI integration and rounded output:
   - existing error-path behavior still returns non-zero
 - Formatted code and ran full test suite successfully with:
   - `GOCACHE=/tmp/go-build-cache-mathskills go test ./...`
+
+### User
+`perfect, now start task 5`
+
+### Assistant
+Implemented Task 05 testing and polish updates:
+- Added deterministic file-read errors in `internal/parser/parser.go`:
+  - file not found
+  - permission denied
+  - generic read failure
+- Strengthened parser tests to assert missing-file error text.
+- Expanded app tests to verify stable stderr output for failure paths:
+  - missing argument
+  - missing file
+- Kept success-path and rounded-output checks intact.
+- Ran formatting and full test suite successfully:
+  - `GOCACHE=/tmp/go-build-cache-mathskills go test ./...`
