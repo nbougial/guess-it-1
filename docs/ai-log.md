@@ -81,3 +81,22 @@ Implemented Task 02 (parser and validation):
   - valid file
 - Formatted code and verified tests pass.
 - Used `/tmp/go-build-cache-mathskills` for `GOCACHE` to avoid creating `.cache/` in the repo.
+
+### User
+`start working on the task 03`
+
+### Assistant
+Implemented Task 03 statistics engine:
+- Added `internal/stats/stats.go` with pure functions:
+  - `Average([]float64)`
+  - `Median([]float64)`
+  - `Variance([]float64)` using population formula (`n` denominator)
+  - `StandardDeviation([]float64)`
+- Added `internal/stats/stats_test.go` with unit tests for:
+  - normal cases
+  - single-value cases
+  - empty input errors
+  - median behavior for odd/even sets
+  - non-mutation of input slice in median calculation
+- Formatted code and verified test suite passes using temporary cache:
+  - `GOCACHE=/tmp/go-build-cache-mathskills go test ./...`
