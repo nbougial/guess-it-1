@@ -12,6 +12,7 @@ func Average(numbers []float64) (float64, error) {
 		return 0, fmt.Errorf("cannot compute average of empty dataset")
 	}
 
+	// Sum all values, then divide by population size.
 	sum := 0.0
 	for _, n := range numbers {
 		sum += n
@@ -26,14 +27,17 @@ func Median(numbers []float64) (float64, error) {
 		return 0, fmt.Errorf("cannot compute median of empty dataset")
 	}
 
+	// Work on a copy to keep the caller's slice unchanged.
 	sorted := append([]float64(nil), numbers...)
 	sort.Float64s(sorted)
 
 	mid := len(sorted) / 2
 	if len(sorted)%2 == 1 {
+		// Odd length: direct middle element.
 		return sorted[mid], nil
 	}
 
+	// Even length: average the two center values.
 	return (sorted[mid-1] + sorted[mid]) / 2, nil
 }
 
@@ -48,6 +52,7 @@ func Variance(numbers []float64) (float64, error) {
 		return 0, err
 	}
 
+	// Population variance: sum squared deviations from mean, divide by n.
 	squaredDiffSum := 0.0
 	for _, n := range numbers {
 		d := n - mean

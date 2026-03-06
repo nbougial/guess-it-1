@@ -133,3 +133,18 @@ Implemented Task 05 testing and polish updates:
 - Kept success-path and rounded-output checks intact.
 - Ran formatting and full test suite successfully:
   - `GOCACHE=/tmp/go-build-cache-mathskills go test ./...`
+
+### User
+`we forgot to add comments to the code, can you do that? the more comments you add the better`
+
+### Assistant
+Added broader comments across core source files:
+- `main.go`: clarified intentionally minimal entrypoint.
+- `internal/fsm/fsm.go`: added state-by-state and transition behavior comments.
+- `internal/app/app.go`: added detailed inline comments for each FSM state, helpers, and rendering/rounding.
+- `internal/parser/parser.go`: added parsing/error-handling intent comments.
+- `internal/stats/stats.go`: added formula and edge-case comments.
+
+Then ran formatting and tests:
+- `gofmt -w ...`
+- `GOCACHE=/tmp/go-build-cache-mathskills go test ./...` (all passing)
