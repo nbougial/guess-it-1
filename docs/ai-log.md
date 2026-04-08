@@ -148,3 +148,49 @@ Added broader comments across core source files:
 Then ran formatting and tests:
 - `gofmt -w ...`
 - `GOCACHE=/tmp/go-build-cache-mathskills go test ./...` (all passing)
+
+### User
+`Hello there. Start by reviewing the repo in order to undestand how this project works. and the we will disguss some improvements. Dont change anything yet, just review`
+
+### Assistant
+Reviewed repository structure and implementation without making changes:
+- Confirmed architecture: minimal `main.go` delegates to `internal/app`.
+- Verified deterministic FSM flow in `internal/fsm`.
+- Verified parser and stats responsibilities in `internal/parser` and `internal/stats`.
+- Reviewed tests across app, parser, stats, and FSM.
+- Ran `go test ./...` to confirm green baseline.
+
+### User
+`This is the new project i want to create in continueance to the math-skills. can you break it in tasks? the more you can create the better. Also make the necessary implementations in the "PRD.md" file. Is that clear?`
+
+### Assistant
+Updated planning docs for `guess-it` continuation:
+- Rewrote `docs/PRD.md` for the new stdin-stream prediction objective.
+- Defined new I/O contract (`<lower> <upper>`), streaming FSM proposal, prediction strategy, and acceptance criteria.
+- Added granular task files `TASK-06` through `TASK-20` under `docs/tasks/`.
+
+### User
+`I prefer to work the project step by step. Task 06 does not requiere any changes?`
+
+### Assistant
+Confirmed `TASK-06` is planning/alignment only and does not require code changes.
+
+### User
+`perfect. start working on task 07`
+
+### Assistant
+Implemented `TASK-07` (Streaming FSM redesign) while preserving compatibility:
+- Updated `internal/fsm/fsm.go`:
+  - Added streaming states: `ReadInput`, `ParseValue`, `UpdateHistory`, `PredictRange`.
+  - Added signal model: `Continue`, `InputEOF`, `StepError`.
+  - Added `NextStreaming(current, signal)` transition function.
+  - Added `TransitionWithSignal(signal)` and `NewStreamingMachine()`.
+  - Kept legacy `Next`/`Transition` flow intact for incremental migration.
+- Updated `internal/fsm/fsm_test.go`:
+  - Added streaming success-path loop tests.
+  - Added EOF transition test (`ReadInput -> Done`).
+  - Added streaming error-path tests from each active state.
+  - Added terminal-state stability and streaming machine transition tests.
+  - Kept legacy tests (renamed for clarity).
+- Validation:
+  - Ran `go test ./...` successfully.
