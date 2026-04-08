@@ -1,119 +1,176 @@
 # Product Requirements Document (PRD)
 
 ## Project
-`math-skills` (Go CLI)
+`guess-it` (Go CLI) - continuation of `math-skills`
 
 ## Objective
-Build a small command-line program in Go that calculates:
-- Average
-- Median
-- Variance
-- Standard deviation
+Build a command-line program in Go that reads one number at a time from standard input and, after each input, prints a predicted range for the next number.
 
-The tool should be simple to run, deterministic, and easy to test.
-Development approach must be TDD and architecture must follow an FSM design.
+The prediction engine should reuse and extend concepts from `math-skills` (average, median, variance, standard deviation) to generate practical, adaptive ranges over time.
 
-## Target User
-- Student or developer who wants quick statistics from a list of numbers.
+## Problem Statement
+Given a numeric stream:
+
+```text
+189
+113
+121
+114
+145
+110
+...
+```
+
+the program treats line index as `x` and value as `y`, then outputs a range (`lower upper`) expected to contain the next value.
+
+Example interaction shape:
+
+```text
+189
+120 200
+113
+160 230
+121
+110 140
+...
+```
+
+Ranges do not need to be perfect. The goal is to produce increasingly useful guesses by applying statistical logic over observed history.
+
+## Target Users
+- Students practicing statistics and prediction heuristics.
+- Developers learning streaming CLI design in Go.
+- Users who want a lightweight terminal predictor for sequential numeric data.
 
 ## Scope (MVP)
-- Input: path to a text file (example: `data.txt`) passed as a CLI argument.
-- Output: all four metrics printed in a readable format, rounded to the nearest integer.
-- File format: one numeric value per line (or whitespace-separated numeric values).
-- Use population formulas for variance and standard deviation (`n` denominator).
-- Handle invalid input with clear error messages.
+- Read numeric values line-by-line from `stdin` until EOF.
+- For each valid input number, print one prediction range for the *next* number.
+- Output format is exactly: `<lower> <upper>` (single space separator).
+- Keep deterministic behavior for identical inputs.
+- Reuse/port `math-skills` statistical functions where applicable.
+- Use FSM orchestration for execution flow.
+- Follow TDD (tests first).
 
-## Out of Scope (for now)
-- Web UI/API.
-- Advanced statistics (mode, percentiles, skewness, etc.).
+## Out Of Scope (Initial Version)
+- GUI / web interface.
+- Machine-learning model training.
+- Persisting model state across program runs.
+- Multi-dimensional prediction.
+- External dependencies beyond standard library.
 
 ## Functional Requirements
-1. User can run a command like:
-   - `go run main.go data.txt`
-2. Program returns:
-   - average
-   - median
-   - variance
-   - standard deviation
-   - each value rounded to the nearest integer in CLI output
-3. Program reads all numeric values from the provided file.
-4. Program validates:
-   - File exists and is readable.
-   - File contains at least one valid number.
-   - Non-numeric tokens are reported as input errors.
-5. On invalid input, program exits non-zero and prints actionable error text.
-6. Program control flow must execute through FSM states.
+1. Program consumes standard input line-by-line.
+2. Each non-empty line must parse as a number (float is acceptable internally).
+3. After each accepted number, program prints one predicted range for the next value.
+4. Range output uses integer bounds in one line:
+   - `lower upper`
+5. `lower` must be less than or equal to `upper`.
+6. Program handles EOF gracefully and exits `0` on normal completion.
+7. Invalid input token should produce a clear error to `stderr` and non-zero exit.
+8. Prediction logic must use statistics from observed history (at minimum one of: average/median/variance/stddev).
+9. Prediction logic should adapt as more samples are received.
+10. FSM transitions must remain deterministic and testable independent of I/O.
 
 ## Non-Functional Requirements
-- Language: Go (stable current version available in environment).
-- Architecture: finite state machine (FSM) orchestration for CLI flow.
-- Unit tests for calculation functions, parser behavior, and FSM transitions.
-- TDD workflow: tests are written before production code for each feature.
-- No external dependencies required for MVP.
+- Language: Go.
+- Architecture: finite state machine + pure/stateless helper functions where possible.
+- Deterministic outputs for deterministic inputs.
+- Test coverage for parser, predictor, FSM, and CLI integration.
+- Maintainable package boundaries and small `main.go`.
 
-## Architecture (FSM)
-- The program flow is controlled by explicit states and transitions.
-- Proposed states:
-  - `Start`: entry point, validates CLI args.
-  - `LoadFile`: opens and reads `data.txt`.
-  - `ParseNumbers`: converts tokens to numeric values.
-  - `ValidateData`: ensures at least one valid number exists.
-  - `ComputeStats`: calculates average, median, variance, stddev.
-  - `RenderOutput`: prints formatted results.
-  - `Error`: prints actionable error and exits non-zero.
-  - `Done`: successful exit.
-- Transition rule:
-  - Each state returns the next state or an error-state transition.
-- Requirement:
-  - State transition logic should be testable independently of I/O side effects.
-
-## Development Method (TDD)
-- For every feature, follow Red-Green-Refactor:
-  - Red: write a failing test.
-  - Green: implement minimal code to pass.
-  - Refactor: improve structure while keeping tests green.
-- Minimum test groups:
-  - Math function tests.
-  - File parsing tests.
-  - FSM transition tests.
-  - CLI integration tests (success + failure paths).
-
-## CLI Proposal
-- Command:
-  - `go run main.go data.txt`
+## Input/Output Contract
+### Input
+- Source: `stdin`
+- Shape: one numeric token per line (whitespace-trimmed)
 - Example:
-  - `go run main.go data.txt`
-- Output format (example):
-  - `Average: 15`
-  - `Median: 14`
-  - `Variance: 5`
-  - `Standard Deviation: 2`
+  - `189`
+  - `113`
+  - `121`
+
+### Output
+- One line per accepted input sample.
+- Format:
+  - `<lower> <upper>`
+- Example:
+  - `120 200`
+
+### Errors
+- Invalid number format:
+  - `error: invalid numeric input at line <n>: "<token>"`
+- Empty history edge cases must be handled internally (no panic).
+
+## Prediction Strategy (MVP Proposal)
+Use a hybrid heuristic so ranges are neither too narrow nor always too wide:
+1. Center estimate:
+   - weighted blend of recent mean and median.
+2. Width estimate:
+   - function of standard deviation and recent absolute deltas.
+3. Safety floor:
+   - minimum width to avoid zero-width ranges in stable sequences.
+4. Integer rendering:
+   - lower = `floor(center - width)`
+   - upper = `ceil(center + width)`
+
+This strategy is intentionally heuristic and may evolve through tests.
+
+## Suggested Package Architecture
+- `main.go`
+  - tiny entrypoint (`os.Exit(app.Run(...))`)
+- `internal/app`
+  - FSM-driven orchestration for streaming loop
+- `internal/fsm`
+  - states + transition rules
+- `internal/parser`
+  - stdin token parsing and validation helpers
+- `internal/stats`
+  - reusable math functions from `math-skills`
+- `internal/predictor`
+  - range estimation engine
+- `internal/model` (optional)
+  - stream history/window and derived features
+
+## FSM (Streaming)
+Proposed states:
+- `Start`: initialize dependencies/context.
+- `ReadInput`: read one line/token from stdin.
+- `ParseValue`: convert input to numeric value.
+- `UpdateHistory`: append sample/update rolling features.
+- `PredictRange`: compute lower/upper for next sample.
+- `RenderOutput`: print `lower upper`.
+- `Done`: terminal success (EOF).
+- `Error`: terminal failure.
+
+Transitions:
+- Happy path loops: `ReadInput -> ParseValue -> UpdateHistory -> PredictRange -> RenderOutput -> ReadInput`
+- EOF from `ReadInput` transitions to `Done`
+- Any step error transitions to `Error`
+
+## TDD Plan
+For each feature:
+1. Red: add failing test.
+2. Green: implement minimal behavior.
+3. Refactor: clean up while keeping tests green.
+
+Minimum test suites:
+- FSM transition tests (loop + EOF + error).
+- Parser tests (valid, invalid, edge whitespace).
+- Predictor unit tests (monotonic, constant, noisy, outlier-heavy series).
+- CLI integration tests (stdin fixtures -> exact stdout/stderr expectations).
 
 ## Acceptance Criteria
-1. Given `data.txt` containing:
-   - `1`
-   - `2`
-   - `3`
-   - `4`
-   running `go run main.go data.txt` outputs:
-   - Average: `3`
-   - Median: `3`
-   - Variance: `1`
-   - Standard Deviation: `1`
-2. Missing file path argument returns a clear error and non-zero exit.
-3. Non-existent file returns a clear error and non-zero exit.
-4. Empty file (or file with no valid numbers) returns a clear error and non-zero exit.
-5. Automated tests pass locally with `go test ./...`.
-6. FSM transitions are covered for both success and error paths.
-7. Work follows TDD sequencing (tests first, then implementation).
+1. Given streamed numeric input lines, program emits one `lower upper` line per input sample.
+2. Program exits `0` on EOF without runtime errors.
+3. Invalid numeric line exits non-zero with deterministic error text.
+4. Range line format is always valid and parseable as two integers.
+5. Lower bound never exceeds upper bound.
+6. Prediction uses statistical calculations from observed data.
+7. `go test ./...` passes.
+8. `main.go` remains minimal; orchestration stays outside `main`.
 
 ## Milestones
-1. Define FSM states/transitions and scaffold Go module with `main.go`.
-2. TDD cycle: add failing tests for state transitions and CLI argument validation.
-3. Implement FSM runner and argument validation to satisfy tests.
-4. TDD cycle: add failing tests for file loading/parsing and invalid token handling.
-5. Implement file reader/parser to satisfy tests.
-6. TDD cycle: add failing tests for `average`, `median`, `variance`, `stddev`.
-7. Implement math package to satisfy tests.
-8. Integrate compute/output states and finalize CLI behavior.
-9. Final validation (`go test ./...`) and README usage update.
+1. Define streaming FSM and context model.
+2. Implement stdin reader and parser validations.
+3. Port/reuse stats engine from `math-skills`.
+4. Build first predictor heuristic and output renderer.
+5. Integrate looping flow with EOF handling.
+6. Add robust tests and finalize docs/examples.
