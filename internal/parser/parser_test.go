@@ -1,11 +1,109 @@
 package parser
 
 import (
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 )
+
+func TestLineReader(t *testing.T) {
+	t.Run("reads lines with incrementing line numbers", func(t *testing.T) {
+		reader := NewLineReader(strings.NewReader("189\n113\n121"))
+
+		first, err := reader.ReadLine()
+		if err != nil {
+			t.Fatalf("ReadLine() error = %v", err)
+		}
+		if first.Number != 1 || first.Text != "189" {
+			t.Fatalf("first line = %#v, want line 1 with text %q", first, "189")
+		}
+
+		second, err := reader.ReadLine()
+		if err != nil {
+			t.Fatalf("ReadLine() error = %v", err)
+		}
+		if second.Number != 2 || second.Text != "113" {
+			t.Fatalf("second line = %#v, want line 2 with text %q", second, "113")
+		}
+
+		third, err := reader.ReadLine()
+		if err != nil {
+			t.Fatalf("ReadLine() error = %v", err)
+		}
+		if third.Number != 3 || third.Text != "121" {
+			t.Fatalf("third line = %#v, want line 3 with text %q", third, "121")
+		}
+	})
+
+	t.Run("returns eof after all input is consumed", func(t *testing.T) {
+		reader := NewLineReader(strings.NewReader("42"))
+
+		_, err := reader.ReadLine()
+		if err != nil {
+			t.Fatalf("ReadLine() error = %v", err)
+		}
+
+		_, err = reader.ReadLine()
+		if err != io.EOF {
+			t.Fatalf("ReadLine() error = %v, want %v", err, io.EOF)
+		}
+	})
+
+	t.Run("ignores trailing newline artifact", func(t *testing.T) {
+		reader := NewLineReader(strings.NewReader("10\n20\n"))
+
+		first, err := reader.ReadLine()
+		if err != nil {
+			t.Fatalf("ReadLine() error = %v", err)
+		}
+		if first.Text != "10" {
+			t.Fatalf("first.Text = %q, want %q", first.Text, "10")
+		}
+
+		second, err := reader.ReadLine()
+		if err != nil {
+			t.Fatalf("ReadLine() error = %v", err)
+		}
+		if second.Text != "20" {
+			t.Fatalf("second.Text = %q, want %q", second.Text, "20")
+		}
+
+		_, err = reader.ReadLine()
+		if err != io.EOF {
+			t.Fatalf("ReadLine() error = %v, want %v", err, io.EOF)
+		}
+	})
+
+	t.Run("preserves edge whitespace for later parsing policy", func(t *testing.T) {
+		reader := NewLineReader(strings.NewReader("  10  \n\t \n30"))
+
+		first, err := reader.ReadLine()
+		if err != nil {
+			t.Fatalf("ReadLine() error = %v", err)
+		}
+		if first.Text != "  10  " {
+			t.Fatalf("first.Text = %q, want %q", first.Text, "  10  ")
+		}
+
+		second, err := reader.ReadLine()
+		if err != nil {
+			t.Fatalf("ReadLine() error = %v", err)
+		}
+		if second.Number != 2 || second.Text != "\t " {
+			t.Fatalf("second line = %#v, want line 2 with text %q", second, "\t ")
+		}
+
+		third, err := reader.ReadLine()
+		if err != nil {
+			t.Fatalf("ReadLine() error = %v", err)
+		}
+		if third.Text != "30" {
+			t.Fatalf("third.Text = %q, want %q", third.Text, "30")
+		}
+	})
+}
 
 func TestReadFile(t *testing.T) {
 	t.Run("success", func(t *testing.T) {

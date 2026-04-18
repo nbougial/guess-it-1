@@ -1,11 +1,49 @@
 package parser
 
 import (
+	"bufio"
 	"fmt"
+	"io"
 	"os"
 	"strconv"
 	"strings"
 )
+
+// StreamLine represents one physical line read from a streamed input source.
+type StreamLine struct {
+	Number int
+	Text   string
+}
+
+// LineReader reads stdin-style input one line at a time while tracking line numbers.
+type LineReader struct {
+	scanner    *bufio.Scanner
+	lineNumber int
+}
+
+// NewLineReader creates a line reader over any input stream for easy testing.
+func NewLineReader(r io.Reader) *LineReader {
+	return &LineReader{
+		scanner: bufio.NewScanner(r),
+	}
+}
+
+// ReadLine returns the next input line without its trailing newline.
+func (r *LineReader) ReadLine() (StreamLine, error) {
+	if r.scanner.Scan() {
+		r.lineNumber++
+		return StreamLine{
+			Number: r.lineNumber,
+			Text:   r.scanner.Text(),
+		}, nil
+	}
+
+	if err := r.scanner.Err(); err != nil {
+		return StreamLine{}, err
+	}
+
+	return StreamLine{}, io.EOF
+}
 
 // ReadFile loads the raw input file content.
 func ReadFile(path string) (string, error) {
