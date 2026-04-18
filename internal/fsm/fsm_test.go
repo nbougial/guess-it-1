@@ -86,6 +86,7 @@ func TestNextStreamingSuccessPath(t *testing.T) {
 		{name: "start", current: Start, signal: Continue, want: ReadInput},
 		{name: "read input", current: ReadInput, signal: Continue, want: ParseValue},
 		{name: "parse value", current: ParseValue, signal: Continue, want: UpdateHistory},
+		{name: "parse value skip blank line", current: ParseValue, signal: Skip, want: ReadInput},
 		{name: "update history", current: UpdateHistory, signal: Continue, want: PredictRange},
 		{name: "predict range", current: PredictRange, signal: Continue, want: RenderOutput},
 		{name: "render output loop", current: RenderOutput, signal: Continue, want: ReadInput},

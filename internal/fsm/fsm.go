@@ -73,6 +73,8 @@ type Signal string
 const (
 	// Continue means the current step succeeded and normal flow should continue.
 	Continue Signal = "continue"
+	// Skip means the current streamed input should be ignored and the loop should continue.
+	Skip Signal = "skip"
 	// InputEOF means stdin reached EOF while in ReadInput.
 	InputEOF Signal = "eof"
 	// StepError means the current step failed and should transition to Error.
@@ -107,8 +109,11 @@ func NextStreaming(current State, signal Signal) State {
 			return Error
 		}
 	case ParseValue:
-		if signal == Continue {
+		switch signal {
+		case Continue:
 			return UpdateHistory
+		case Skip:
+			return ReadInput
 		}
 		return Error
 	case UpdateHistory:
