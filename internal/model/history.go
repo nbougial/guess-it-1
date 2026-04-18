@@ -2,7 +2,8 @@ package model
 
 // History stores observed numeric values in arrival order for prediction features.
 type History struct {
-	values []float64
+	values  []float64
+	maxSize int
 }
 
 // NewHistory creates an empty history model.
@@ -12,9 +13,21 @@ func NewHistory() *History {
 	}
 }
 
+// NewHistoryWithLimit creates a history model with an optional rolling size cap.
+func NewHistoryWithLimit(maxSize int) *History {
+	return &History{
+		values:  []float64{},
+		maxSize: maxSize,
+	}
+}
+
 // Append records one new observed value at the end of history.
 func (h *History) Append(value float64) {
 	h.values = append(h.values, value)
+	if h.maxSize > 0 && len(h.values) > h.maxSize {
+		overflow := len(h.values) - h.maxSize
+		h.values = append([]float64(nil), h.values[overflow:]...)
+	}
 }
 
 // Len returns the number of observed values currently stored.
@@ -39,6 +52,11 @@ func (h *History) Recent(n int) []float64 {
 
 	start := len(h.values) - n
 	return append([]float64(nil), h.values[start:]...)
+}
+
+// MaxSize returns the configured rolling cap, or zero when history is unbounded.
+func (h *History) MaxSize() int {
+	return h.maxSize
 }
 
 // Last returns the most recent value and whether one exists.

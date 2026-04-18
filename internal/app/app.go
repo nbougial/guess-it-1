@@ -13,6 +13,8 @@ import (
 	"mathskills/internal/predictor"
 )
 
+const rollingHistoryLimit = 256
+
 // Run executes the streaming CLI flow and returns the process exit code.
 func Run(args []string) int {
 	return run(args, os.Stdin, os.Stdout, os.Stderr)
@@ -21,7 +23,7 @@ func Run(args []string) int {
 func run(args []string, in io.Reader, out io.Writer, errOut io.Writer) int {
 	machine := fsm.NewStreamingMachine()
 	lineReader := parser.NewLineReader(in)
-	history := model.NewHistory()
+	history := model.NewHistoryWithLimit(rollingHistoryLimit)
 
 	var currentLine parser.StreamLine
 	var currentValue float64

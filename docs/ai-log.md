@@ -446,3 +446,32 @@ Implemented `TASK-18` (CLI Integration Tests):
 - Validation:
   - Ran `gofmt -w main_test.go`.
   - Ran `go test ./...` successfully.
+
+### User
+`start with the next task`
+
+### Assistant
+Implemented `TASK-19` (Performance and Memory Guardrails):
+- Updated `internal/model/history.go`:
+  - Added optional rolling history cap support via `maxSize`.
+  - Added `NewHistoryWithLimit(maxSize int)` constructor.
+  - Added `MaxSize()` accessor.
+  - Updated `Append()` so capped histories drop oldest values when the limit is exceeded.
+- Updated `internal/model/history_test.go`:
+  - Added coverage for configured rolling-limit behavior.
+  - Added coverage for dropping oldest values when the cap is exceeded.
+- Updated `internal/app/app.go`:
+  - Switched the streaming app to use a bounded rolling history (`256` values) so long-running streams do not grow predictor memory unboundedly.
+- Added benchmarks:
+  - `internal/app/app_bench_test.go`
+    - benchmark for long-stream end-to-end app processing
+  - `internal/predictor/predictor_bench_test.go`
+    - benchmark for critical predictor path
+- Validation:
+  - Ran `gofmt -w internal/model/history.go internal/model/history_test.go internal/app/app.go internal/app/app_bench_test.go internal/predictor/predictor_bench_test.go`.
+  - Ran `go test ./...` successfully.
+  - Ran benchmarks with:
+    - `go test -run '^$' -bench . ./internal/app ./internal/predictor`
+  - Observed baseline benchmark results:
+    - `BenchmarkRunLongStream-12`: `6504596 ns/op`
+    - `BenchmarkPredictNextRange-12`: `515.3 ns/op`

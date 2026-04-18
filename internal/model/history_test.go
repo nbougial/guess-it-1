@@ -16,6 +16,18 @@ func TestNewHistoryStartsEmpty(t *testing.T) {
 	if got, ok := history.Last(); ok || got != 0 {
 		t.Fatalf("Last() = (%v, %v), want (0, false)", got, ok)
 	}
+
+	if history.MaxSize() != 0 {
+		t.Fatalf("MaxSize() = %d, want 0", history.MaxSize())
+	}
+}
+
+func TestNewHistoryWithLimit(t *testing.T) {
+	history := NewHistoryWithLimit(3)
+
+	if history.MaxSize() != 3 {
+		t.Fatalf("MaxSize() = %d, want 3", history.MaxSize())
+	}
 }
 
 func TestHistoryAppendPreservesOrder(t *testing.T) {
@@ -107,6 +119,19 @@ func TestHistoryLast(t *testing.T) {
 	if got != 110 {
 		t.Fatalf("Last() = %v, want %v", got, 110)
 	}
+}
+
+func TestHistoryAppendDropsOldestValuesWhenLimitIsExceeded(t *testing.T) {
+	history := NewHistoryWithLimit(3)
+	history.Append(10)
+	history.Append(20)
+	history.Append(30)
+	history.Append(40)
+	history.Append(50)
+
+	want := []float64{30, 40, 50}
+	got := history.Values()
+	assertFloatSliceEqual(t, got, want)
 }
 
 func assertFloatSliceEqual(t *testing.T, got, want []float64) {
