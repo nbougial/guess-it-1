@@ -330,3 +330,19 @@ Implemented `TASK-13` (Adaptive Predictor V2):
   - Ran `gofmt -w internal/predictor/predictor.go internal/predictor/predictor_test.go`.
   - Ran `go test ./...`.
   - Adjusted one outlier upper-bound expectation after verification, then reran the suite successfully.
+
+### User
+`proceed to the next task`
+
+### Assistant
+Implemented `TASK-14` (Output Contract and Renderer):
+- Added `internal/predictor/render.go`:
+  - Added `FormatRange(predicted Range)` to produce the exact output contract: `<lower> <upper>`.
+  - Added `RenderRange(w io.Writer, predicted Range)` to write one machine-parseable output line with newline termination.
+- Added `internal/predictor/render_test.go`:
+  - Verified exact single-space formatting.
+  - Verified newline termination in rendered output.
+  - Verified output contains no labels and handles negative bounds cleanly.
+- Validation:
+  - Ran `gofmt -w internal/predictor/render.go internal/predictor/render_test.go`.
+  - Ran `go test ./...` successfully.
