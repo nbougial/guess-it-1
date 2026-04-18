@@ -257,3 +257,22 @@ Implemented `TASK-10` (History Model and Windowing):
 - Validation:
   - Ran `gofmt -w internal/model/history.go internal/model/history_test.go`.
   - Ran `go test ./...` successfully.
+
+### User
+`perfect, now proceed to task 11`
+
+### Assistant
+Implemented `TASK-11` (Stats Reuse and Adapters):
+- Added `internal/model/history_stats.go`:
+  - Added `StatsSummary` to expose predictor-ready statistical features.
+  - Added `History.Stats()` to compute average, median, variance, and standard deviation for full history.
+  - Added `History.RecentStats(n)` to compute the same metrics for a recent window.
+  - Added `Summarize(values []float64)` as a lightweight adapter layer that reuses `internal/stats` without duplicating math logic.
+- Added `internal/model/history_stats_test.go`:
+  - Verified summary values for full-history samples.
+  - Verified summary values for recent windows.
+  - Verified oversized windows safely fall back to full history.
+  - Verified empty full-history and empty-window cases return errors rather than panicking.
+- Validation:
+  - Ran `gofmt -w internal/model/history_stats.go internal/model/history_stats_test.go`.
+  - Ran `go test ./...` successfully.
