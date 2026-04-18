@@ -542,3 +542,25 @@ Hardened the submission launcher for auditor use:
     - `18 30`
     - `24 40`
     - `31 49`
+
+### User
+Asked to review the copied auditor folder and adapt the submission if needed.
+
+### Assistant
+Updated submission layout to match the actual auditor harness:
+- Findings from auditor review:
+  - auditor code expects `./student/script.sh`
+  - root-level `script.sh` alone was not sufficient for compatibility
+- Packaging fix:
+  - added `student/script.sh` as the self-contained runner inside the copied student folder
+  - updated root `script.sh` to delegate to `./student/script.sh`
+  - made both scripts executable
+- Auditor-path validation:
+  - copied the packaged `student/` into a fresh copy of the auditor folder
+  - ran the exact expected command from the auditor root:
+    - `./student/script.sh`
+  - verified expected output:
+    - `9 11`
+    - `18 30`
+    - `24 40`
+    - `31 49`
