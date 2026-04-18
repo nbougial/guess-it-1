@@ -105,6 +105,64 @@ func TestLineReader(t *testing.T) {
 	})
 }
 
+func TestParseStreamNumber(t *testing.T) {
+	t.Run("parses trimmed numeric line", func(t *testing.T) {
+		got, ok, err := ParseStreamNumber(StreamLine{Number: 4, Text: "  40.5 \t"})
+		if err != nil {
+			t.Fatalf("ParseStreamNumber() error = %v", err)
+		}
+		if !ok {
+			t.Fatal("ParseStreamNumber() ok = false, want true")
+		}
+		if got != 40.5 {
+			t.Fatalf("ParseStreamNumber() = %v, want %v", got, 40.5)
+		}
+	})
+
+	t.Run("ignores blank line after trimming", func(t *testing.T) {
+		got, ok, err := ParseStreamNumber(StreamLine{Number: 2, Text: " \t "})
+		if err != nil {
+			t.Fatalf("ParseStreamNumber() error = %v", err)
+		}
+		if ok {
+			t.Fatal("ParseStreamNumber() ok = true, want false")
+		}
+		if got != 0 {
+			t.Fatalf("ParseStreamNumber() = %v, want %v", got, 0)
+		}
+	})
+
+	t.Run("returns deterministic error for invalid token", func(t *testing.T) {
+		_, ok, err := ParseStreamNumber(StreamLine{Number: 3, Text: " abc "})
+		if err == nil {
+			t.Fatal("ParseStreamNumber() error = nil, want non-nil")
+		}
+		if ok {
+			t.Fatal("ParseStreamNumber() ok = true, want false")
+		}
+
+		want := `error: invalid numeric input at line 3: "abc"`
+		if err.Error() != want {
+			t.Fatalf("ParseStreamNumber() error = %q, want %q", err.Error(), want)
+		}
+	})
+
+	t.Run("rejects multiple tokens on one line", func(t *testing.T) {
+		_, ok, err := ParseStreamNumber(StreamLine{Number: 5, Text: "10 20"})
+		if err == nil {
+			t.Fatal("ParseStreamNumber() error = nil, want non-nil")
+		}
+		if ok {
+			t.Fatal("ParseStreamNumber() ok = true, want false")
+		}
+
+		want := `error: invalid numeric input at line 5: "10 20"`
+		if err.Error() != want {
+			t.Fatalf("ParseStreamNumber() error = %q, want %q", err.Error(), want)
+		}
+	})
+}
+
 func TestReadFile(t *testing.T) {
 	t.Run("success", func(t *testing.T) {
 		dir := t.TempDir()

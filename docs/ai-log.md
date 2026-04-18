@@ -194,3 +194,42 @@ Implemented `TASK-07` (Streaming FSM redesign) while preserving compatibility:
   - Kept legacy tests (renamed for clarity).
 - Validation:
   - Ran `go test ./...` successfully.
+
+### User
+`ok, start with task 08`
+
+### Assistant
+Implemented `TASK-08` (Stdin Reader and Line Tracking):
+- Updated `internal/parser/parser.go`:
+  - Added `StreamLine` to carry line number and raw line text.
+  - Added `LineReader` for line-by-line streamed input reading.
+  - Added `NewLineReader(r io.Reader)` for testable reader construction.
+  - Added `ReadLine()` to return one line at a time and `io.EOF` on completion.
+- Updated `internal/parser/parser_test.go`:
+  - Added tests for incrementing line numbers across multiple reads.
+  - Added EOF behavior coverage after stream exhaustion.
+  - Added trailing-newline coverage to ensure no fake extra line is produced.
+  - Added whitespace-preservation coverage so later parsing policy can decide how to handle blank/trimmed lines.
+- Validation:
+  - Ran `gofmt -w internal/parser/parser.go internal/parser/parser_test.go`.
+  - Ran `go test ./...` successfully.
+
+### User
+`proceed to task 09`
+
+### Assistant
+Implemented `TASK-09` (Parser for Streamed Numbers):
+- Updated `internal/parser/parser.go`:
+  - Added `ParseStreamNumber(line StreamLine)` for parsing one streamed line at a time.
+  - Trimmed leading/trailing whitespace before parsing.
+  - Treated blank or whitespace-only lines as ignorable input.
+  - Added deterministic invalid-input error format:
+    - `error: invalid numeric input at line <n>: "<token>"`
+- Updated `internal/parser/parser_test.go`:
+  - Added test for trimmed valid numeric lines.
+  - Added blank-line behavior coverage.
+  - Added exact error-text assertion for invalid numeric input.
+  - Added coverage for rejecting multiple tokens on one line.
+- Validation:
+  - Ran `gofmt -w internal/parser/parser.go internal/parser/parser_test.go`.
+  - Ran `go test ./...` successfully.

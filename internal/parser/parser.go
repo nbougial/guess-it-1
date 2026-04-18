@@ -45,6 +45,21 @@ func (r *LineReader) ReadLine() (StreamLine, error) {
 	return StreamLine{}, io.EOF
 }
 
+// ParseStreamNumber parses one streamed line into a numeric value.
+func ParseStreamNumber(line StreamLine) (float64, bool, error) {
+	token := strings.TrimSpace(line.Text)
+	if token == "" {
+		return 0, false, nil
+	}
+
+	n, err := strconv.ParseFloat(token, 64)
+	if err != nil {
+		return 0, false, fmt.Errorf("error: invalid numeric input at line %d: %q", line.Number, token)
+	}
+
+	return n, true, nil
+}
+
 // ReadFile loads the raw input file content.
 func ReadFile(path string) (string, error) {
 	content, err := os.ReadFile(path)
