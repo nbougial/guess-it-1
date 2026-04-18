@@ -2,6 +2,7 @@ package app
 
 import (
 	"bytes"
+	"errors"
 	"strings"
 	"testing"
 )
@@ -96,4 +97,47 @@ func TestRunReturnsNonZeroForInvalidNumericInput(t *testing.T) {
 	if stderr.String() != wantStderr {
 		t.Fatalf("stderr = %q, want %q", stderr.String(), wantStderr)
 	}
+}
+
+func TestRunReturnsNonZeroForStdinReadFailure(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+
+	if got := run(nil, errReader{}, &stdout, &stderr); got == 0 {
+		t.Fatalf("run(read error) = %d, want non-zero", got)
+	}
+
+	if stdout.String() != "" {
+		t.Fatalf("stdout = %q, want empty output", stdout.String())
+	}
+
+	wantStderr := "error: failed to read stdin\n"
+	if stderr.String() != wantStderr {
+		t.Fatalf("stderr = %q, want %q", stderr.String(), wantStderr)
+	}
+}
+
+func TestRunReturnsNonZeroForOutputWriteFailure(t *testing.T) {
+	var stderr bytes.Buffer
+
+	if got := run(nil, strings.NewReader("10\n"), errWriter{}, &stderr); got == 0 {
+		t.Fatalf("run(write error) = %d, want non-zero", got)
+	}
+
+	wantStderr := "error: failed to write output\n"
+	if stderr.String() != wantStderr {
+		t.Fatalf("stderr = %q, want %q", stderr.String(), wantStderr)
+	}
+}
+
+type errReader struct{}
+
+func (errReader) Read(_ []byte) (int, error) {
+	return 0, errors.New("boom")
+}
+
+type errWriter struct{}
+
+func (errWriter) Write(_ []byte) (int, error) {
+	return 0, errors.New("boom")
 }

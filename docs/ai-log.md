@@ -381,3 +381,25 @@ Implemented `TASK-15` (App Orchestration Stream Loop):
   - Ran `gofmt -w internal/app/app.go internal/app/app_test.go internal/fsm/fsm.go internal/fsm/fsm_test.go`.
   - Ran `go test ./...`.
   - Adjusted stream-output expectations to match the actual deterministic adaptive predictor output, then reran the suite successfully.
+
+### User
+`start with the next task`
+
+### Assistant
+Implemented `TASK-16` (Error Handling and Exit Codes):
+- Updated `internal/app/app.go`:
+  - Centralized user-facing error mapping for streaming app failures.
+  - Added deterministic mapping for stdin read failures:
+    - `error: failed to read stdin`
+  - Added deterministic mapping for output write failures:
+    - `error: failed to write output`
+  - Added deterministic fallback mapping for unexpected internal failures:
+    - `error: internal failure`
+  - Kept parser and validation errors unchanged when they already use explicit `error:` user-facing text.
+- Expanded `internal/app/app_test.go`:
+  - Added stderr + non-zero exit coverage for stdin read failures.
+  - Added stderr + non-zero exit coverage for output write failures.
+  - Kept existing invalid-input and argument-validation stderr assertions intact.
+- Validation:
+  - Ran `gofmt -w internal/app/app.go internal/app/app_test.go`.
+  - Ran `go test ./...` successfully.

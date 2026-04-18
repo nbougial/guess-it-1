@@ -1,9 +1,11 @@
 package app
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
+	"strings"
 
 	"mathskills/internal/fsm"
 	"mathskills/internal/model"
@@ -40,7 +42,7 @@ func run(args []string, in io.Reader, out io.Writer, errOut io.Writer) int {
 				continue
 			}
 			if err != nil {
-				return failStreaming(machine, errOut, err)
+				return failStreaming(machine, errOut, readInputError(err))
 			}
 			currentLine = line
 			machine.TransitionWithSignal(fsm.Continue)
@@ -64,14 +66,14 @@ func run(args []string, in io.Reader, out io.Writer, errOut io.Writer) int {
 		case fsm.PredictRange:
 			predicted, err := predictor.PredictNextRange(history)
 			if err != nil {
-				return failStreaming(machine, errOut, err)
+				return failStreaming(machine, errOut, internalFailure(err))
 			}
 			currentRange = predicted
 			machine.TransitionWithSignal(fsm.Continue)
 
 		case fsm.RenderOutput:
 			if err := predictor.RenderRange(out, currentRange); err != nil {
-				return failStreaming(machine, errOut, err)
+				return failStreaming(machine, errOut, writeOutputError(err))
 			}
 			machine.TransitionWithSignal(fsm.Continue)
 
@@ -100,4 +102,33 @@ func failStreaming(machine *fsm.Machine, errOut io.Writer, err error) int {
 	machine.TransitionWithSignal(fsm.StepError)
 	fmt.Fprintln(errOut, err.Error())
 	return 1
+}
+
+func readInputError(err error) error {
+	if isUserFacingError(err) {
+		return err
+	}
+	return fmt.Errorf("error: failed to read stdin")
+}
+
+func writeOutputError(err error) error {
+	if isUserFacingError(err) {
+		return err
+	}
+	return fmt.Errorf("error: failed to write output")
+}
+
+func internalFailure(err error) error {
+	if isUserFacingError(err) {
+		return err
+	}
+	return fmt.Errorf("error: internal failure")
+}
+
+func isUserFacingError(err error) bool {
+	if err == nil {
+		return false
+	}
+
+	return strings.HasPrefix(err.Error(), "error:") || errors.Is(err, io.EOF)
 }
