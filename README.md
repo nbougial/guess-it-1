@@ -1,25 +1,20 @@
-# math-skills
+# guess-it
 
-`math-skills` is a Go CLI that reads numbers from a text file and computes:
-- Average
-- Median
-- Variance (population, denominator `n`)
-- Standard Deviation (population)
+`guess-it` is a Go CLI that reads one numeric value per line from `stdin` and, after each accepted input, prints a predicted integer range for the next value.
 
-The printed results are rounded to the nearest integer.
-Rounding uses `math.Round` behavior.
-
-The implementation follows:
-- TDD (tests-first workflow)
-- FSM architecture for CLI execution flow
+The current implementation is:
+- deterministic for identical inputs
+- FSM-driven
+- test-first and heavily covered with unit, integration, and black-box CLI tests
 
 ## Features
 
-- File-based input via CLI argument: `go run main.go data.txt`
-- Whitespace parsing (spaces, tabs, and new lines are all supported)
-- Deterministic FSM state transitions
-- Clear error messages with non-zero exit on invalid input
-- Unit/integration tests for parser, stats, FSM transitions, and app flow
+- Streaming input from `stdin`
+- Output format: `<lower> <upper>`
+- Blank-line skipping for whitespace-only input lines
+- Deterministic parse errors with line numbers
+- Adaptive predictor based on recent mean, median, trend, volatility, and robust spread heuristics
+- Rolling history cap to keep long-running streams bounded in memory
 
 ## Requirements
 
@@ -27,73 +22,92 @@ The implementation follows:
 
 ## Usage
 
-1. Create a data file (example `data.txt`):
-
-```txt
-1
-2
-3
-4
-```
-
-2. Run the program:
+Basic example:
 
 ```bash
-go run main.go data.txt
+printf "10\n20\n30\n40\n" | go run .
 ```
 
 Example output:
 
 ```txt
-Average: 3
-Median: 3
-Variance: 1
-Standard Deviation: 1
+9 11
+18 30
+24 40
+31 49
 ```
 
-## Input Format
+You can also type values interactively and finish with EOF:
 
-- Pass exactly one argument: the input file path.
-- File content must be numeric tokens separated by whitespace.
-- Valid example:
+```bash
+go run .
+```
+
+Then enter values like:
 
 ```txt
-10 
-20
-30
-40.5
+100
+105
+103
 ```
 
-- Invalid token example: `abc`
+## Input Contract
+
+- Input source is `stdin`
+- Each non-empty line must contain exactly one numeric value
+- Leading/trailing whitespace is trimmed before parsing
+- Blank or whitespace-only lines are ignored
+
+Valid example:
+
+```txt
+189
+113
+121
+```
+
+Invalid example:
+
+```txt
+189
+abc
+121
+```
+
+## Output Contract
+
+- One output line per accepted input line
+- Exact format: `<lower> <upper>`
+- Bounds are integers
+- Output is machine-parseable and newline-terminated
 
 ## Error Handling
 
-The program returns a non-zero exit code for:
-- Missing file argument
-- Unreadable/non-existent file
-- Non-numeric values in file
-- Empty file or file with no valid numeric values
+The program exits non-zero and writes errors to `stderr` for:
+- unexpected CLI arguments
+- invalid numeric input
+- stdin read failures
+- stdout write failures
+- unexpected internal failures
 
 Current error text examples:
-- `error: expected exactly one argument: input file path`
-- `error: file not found: "does-not-exist.txt"`
-- `error: permission denied reading file: "data.txt"`
-- `error: invalid numeric token at position 3: "abc"`
-- `error: input file has no numeric values`
+- `error: expected no arguments: input is read from stdin`
+- `error: invalid numeric input at line 2: "abc"`
+- `error: failed to read stdin`
+- `error: failed to write output`
+- `error: internal failure`
 
-## FSM Flow
+## Prediction Notes
 
-Execution states:
-- `Start`
-- `LoadFile`
-- `ParseNumbers`
-- `ValidateData`
-- `ComputeStats`
-- `RenderOutput`
-- `Done`
+The current predictor is heuristic rather than model-trained. It uses:
+- recent average and median
+- last observed value
+- recent trend
+- standard deviation
+- recent delta behavior
+- robust spread via median absolute deviation
 
-Error path:
-- Any failure transitions to `Error`, prints the message, and exits non-zero.
+This makes it reasonably adaptive on trend/noisy streams, while tests also document where simpler baseline behavior still performs better on some fixture classes.
 
 ## Run Tests
 
@@ -101,43 +115,49 @@ Error path:
 go test ./...
 ```
 
+Run benchmarks:
+
+```bash
+go test -run '^$' -bench . ./internal/app ./internal/predictor
+```
+
 ## Project Structure
 
 ```text
-math-skills/
+guess-it/
 ├── README.md
-├── data.txt
 ├── docs/
 │   ├── PRD.md
 │   ├── ai-log.md
 │   └── tasks/
-│       ├── TASK-01-foundation-and-fsm.md
-│       ├── TASK-02-parser-and-validation.md
-│       ├── TASK-03-statistics-engine.md
-│       ├── TASK-04-cli-integration-and-output.md
-│       └── TASK-05-testing-and-polish.md
 ├── go.mod
 ├── main.go
 └── internal/
     ├── app/
-    │   ├── app.go
-    │   └── app_test.go
     ├── fsm/
-    │   ├── fsm.go
-    │   └── fsm_test.go
+    ├── model/
     ├── parser/
-    │   ├── parser.go
-    │   └── parser_test.go
+    ├── predictor/
     └── stats/
-        ├── stats.go
-        └── stats_test.go
 ```
 
 ## Key Files
 
-- `main.go`: CLI entrypoint
-- `internal/app/app.go`: FSM-driven orchestration and command execution
-- `internal/fsm/fsm.go`: state model and transition rules
-- `internal/parser/parser.go`: file token parsing to numbers
-- `internal/stats/stats.go`: statistics calculations
-- `docs/PRD.md`: product requirements and milestones
+- `main.go`: tiny CLI entrypoint
+- `internal/app/app.go`: streaming orchestration loop
+- `internal/fsm/fsm.go`: deterministic state transitions
+- `internal/parser/parser.go`: stdin line reading and number parsing
+- `internal/model/`: bounded history and stats adapters
+- `internal/predictor/`: range prediction and rendering
+- `docs/PRD.md`: project requirements and architecture notes
+- `docs/ai-log.md`: implementation history by task/session
+
+## Implementation Checklist
+
+- `TASK-06` to `TASK-20` completed
+- streaming stdin loop implemented
+- adaptive predictor implemented
+- strict output renderer implemented
+- deterministic error handling implemented
+- black-box CLI tests implemented
+- performance guardrails and benchmarks implemented

@@ -472,6 +472,28 @@ Implemented `TASK-19` (Performance and Memory Guardrails):
   - Ran `go test ./...` successfully.
   - Ran benchmarks with:
     - `go test -run '^$' -bench . ./internal/app ./internal/predictor`
-  - Observed baseline benchmark results:
-    - `BenchmarkRunLongStream-12`: `6504596 ns/op`
-    - `BenchmarkPredictNextRange-12`: `515.3 ns/op`
+- Observed baseline benchmark results:
+  - `BenchmarkRunLongStream-12`: `6504596 ns/op`
+  - `BenchmarkPredictNextRange-12`: `515.3 ns/op`
+
+### User
+`Procced to the final task`
+
+### Assistant
+Implemented `TASK-20` (Documentation, Examples, and Final Polish):
+- Updated `README.md`:
+  - Replaced outdated `math-skills` file-based documentation with the current `guess-it` stdin-streaming CLI behavior.
+  - Added stdin-based usage examples.
+  - Added current output contract documentation (`<lower> <upper>`).
+  - Added current error-text examples.
+  - Added prediction-strategy notes aligned with the implemented heuristic.
+  - Updated project structure and key-file descriptions.
+  - Added a final implementation checklist summarizing delivered milestones.
+- Updated `docs/PRD.md`:
+  - Added current-implementation notes for:
+    - stdin-only usage
+    - blank-line skipping
+    - bounded rolling history
+    - fixture-based predictor quality measurement
+- Validation:
+  - Ran `go test ./...` successfully after the documentation updates.

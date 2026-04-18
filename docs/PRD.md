@@ -113,6 +113,12 @@ Use a hybrid heuristic so ranges are neither too narrow nor always too wide:
 
 This strategy is intentionally heuristic and may evolve through tests.
 
+## Current Implementation Notes
+- Input is read from `stdin`; CLI arguments are rejected.
+- Blank or whitespace-only lines are ignored.
+- Current implementation uses a bounded rolling history to keep long streams stable in memory.
+- Predictor quality is measured in tests against fixture streams for constant, trend, seasonal-like, noisy, and outlier-heavy patterns.
+
 ## Suggested Package Architecture
 - `main.go`
   - tiny entrypoint (`os.Exit(app.Run(...))`)
