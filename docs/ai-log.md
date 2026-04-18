@@ -429,3 +429,20 @@ Implemented `TASK-17` (Predictor Fixtures and Quality Metrics):
 - Validation:
   - Ran `gofmt -w internal/predictor/fixtures_test.go internal/predictor/predictor_test.go`.
   - Ran `go test ./...` successfully.
+
+### User
+`Start the next task`
+
+### Assistant
+Implemented `TASK-18` (CLI Integration Tests):
+- Added `main_test.go`:
+  - Added black-box helper-process integration tests that execute the real `main()` entrypoint.
+  - Verified success-path stdin -> stdout behavior with strict expected output lines.
+  - Verified strict output line format using `<lower> <upper>` pattern checks.
+  - Verified invalid-input failure behavior, including partial stdout and deterministic stderr.
+  - Verified unexpected CLI arguments are rejected with non-zero exit and deterministic stderr.
+- Test design:
+  - Used test-binary helper-process execution instead of `go run` so the integration tests exercise the real entry flow while remaining stable inside `go test`.
+- Validation:
+  - Ran `gofmt -w main_test.go`.
+  - Ran `go test ./...` successfully.
