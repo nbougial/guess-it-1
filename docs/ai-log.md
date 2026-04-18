@@ -233,3 +233,27 @@ Implemented `TASK-09` (Parser for Streamed Numbers):
 - Validation:
   - Ran `gofmt -w internal/parser/parser.go internal/parser/parser_test.go`.
   - Ran `go test ./...` successfully.
+
+### User
+`move to next task`
+
+### Assistant
+Implemented `TASK-10` (History Model and Windowing):
+- Added new package `internal/model`:
+  - Added `History` structure to store observed values in arrival order.
+  - Added `NewHistory()` constructor for reusable in-memory history creation.
+  - Added `Append(value float64)` to record new observations.
+  - Added `Len()` to expose current history size.
+  - Added `Values()` to return a defensive copy of full history.
+  - Added `Recent(n int)` to return a safe recent window without mutating internal state.
+  - Added `Last()` to safely read the most recent value with presence signaling.
+- Added `internal/model/history_test.go`:
+  - Verified empty-history behavior.
+  - Verified append order remains deterministic.
+  - Verified `Values()` returns a copy.
+  - Verified recent-window behavior for normal, oversized, zero, and negative window sizes.
+  - Verified `Recent()` also returns a copy.
+  - Verified `Last()` behavior for empty and non-empty history.
+- Validation:
+  - Ran `gofmt -w internal/model/history.go internal/model/history_test.go`.
+  - Ran `go test ./...` successfully.
