@@ -403,3 +403,29 @@ Implemented `TASK-16` (Error Handling and Exit Codes):
 - Validation:
   - Ran `gofmt -w internal/app/app.go internal/app/app_test.go`.
   - Ran `go test ./...` successfully.
+
+### User
+`start working on task 17`
+
+### Assistant
+Implemented `TASK-17` (Predictor Fixtures and Quality Metrics):
+- Added `internal/predictor/fixtures_test.go`:
+  - Added reusable fixture streams covering:
+    - constant
+    - trend
+    - seasonal-like
+    - noisy
+    - outlier-heavy
+- Expanded `internal/predictor/predictor_test.go`:
+  - Added aggregate hit-rate measurement across fixture streams.
+  - Added reusable range-hit check for whether the actual next value falls inside the predicted interval.
+  - Added measurable regression guards for both adaptive and baseline predictor hit rates.
+  - Added fixture-level comparison assertions to capture current behavior tradeoffs:
+    - adaptive outperforms baseline on trend fixtures
+    - baseline outperforms adaptive on seasonal-like fixtures
+    - baseline outperforms adaptive on outlier-heavy fixtures
+- Verification work:
+  - Measured the current adaptive vs baseline hit counts across fixtures to set realistic regression thresholds rather than arbitrary targets.
+- Validation:
+  - Ran `gofmt -w internal/predictor/fixtures_test.go internal/predictor/predictor_test.go`.
+  - Ran `go test ./...` successfully.

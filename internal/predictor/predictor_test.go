@@ -140,6 +140,95 @@ func TestPredictNextRangeImprovesOnBaselineFixtures(t *testing.T) {
 	}
 }
 
+func TestPredictorHitRateAcrossFixtureStreams(t *testing.T) {
+	fixtures := predictorFixtures()
+
+	adaptiveHits := 0
+	adaptiveTotal := 0
+	baselineHits := 0
+	baselineTotal := 0
+	fixtureResults := make(map[string]struct {
+		adaptiveHits  int
+		adaptiveTotal int
+		baselineHits  int
+		baselineTotal int
+	})
+
+	for _, fixture := range fixtures {
+		t.Run(fixture.name, func(t *testing.T) {
+			adaptiveFixtureHits := 0
+			adaptiveFixtureTotal := 0
+			baselineFixtureHits := 0
+			baselineFixtureTotal := 0
+
+			for i := 1; i < len(fixture.series); i++ {
+				history := newHistory(fixture.series[:i]...)
+				actualNext := fixture.series[i]
+
+				adaptive, err := PredictNextRange(history)
+				if err != nil {
+					t.Fatalf("PredictNextRange() error = %v", err)
+				}
+
+				baseline, err := predictBaselineRange(history)
+				if err != nil {
+					t.Fatalf("predictBaselineRange() error = %v", err)
+				}
+
+				adaptiveFixtureTotal++
+				baselineFixtureTotal++
+				if rangeContains(adaptive, actualNext) {
+					adaptiveFixtureHits++
+				}
+				if rangeContains(baseline, actualNext) {
+					baselineFixtureHits++
+				}
+			}
+
+			adaptiveHits += adaptiveFixtureHits
+			adaptiveTotal += adaptiveFixtureTotal
+			baselineHits += baselineFixtureHits
+			baselineTotal += baselineFixtureTotal
+			fixtureResults[fixture.name] = struct {
+				adaptiveHits  int
+				adaptiveTotal int
+				baselineHits  int
+				baselineTotal int
+			}{
+				adaptiveHits:  adaptiveFixtureHits,
+				adaptiveTotal: adaptiveFixtureTotal,
+				baselineHits:  baselineFixtureHits,
+				baselineTotal: baselineFixtureTotal,
+			}
+		})
+	}
+
+	adaptiveHitRate := float64(adaptiveHits) / float64(adaptiveTotal)
+	baselineHitRate := float64(baselineHits) / float64(baselineTotal)
+
+	if adaptiveHitRate < 0.39 {
+		t.Fatalf("adaptive hit rate = %.3f, want at least 0.390", adaptiveHitRate)
+	}
+	if baselineHitRate < 0.57 {
+		t.Fatalf("baseline hit rate = %.3f, want at least 0.570", baselineHitRate)
+	}
+
+	trend := fixtureResults["trend"]
+	if trend.adaptiveHits <= trend.baselineHits {
+		t.Fatalf("trend fixture: adaptive hits = %d, baseline hits = %d", trend.adaptiveHits, trend.baselineHits)
+	}
+
+	seasonalLike := fixtureResults["seasonal_like"]
+	if seasonalLike.baselineHits <= seasonalLike.adaptiveHits {
+		t.Fatalf("seasonal_like fixture: adaptive hits = %d, baseline hits = %d", seasonalLike.adaptiveHits, seasonalLike.baselineHits)
+	}
+
+	outlierHeavy := fixtureResults["outlier_heavy"]
+	if outlierHeavy.baselineHits <= outlierHeavy.adaptiveHits {
+		t.Fatalf("outlier_heavy fixture: adaptive hits = %d, baseline hits = %d", outlierHeavy.adaptiveHits, outlierHeavy.baselineHits)
+	}
+}
+
 func newHistory(values ...float64) *model.History {
 	history := model.NewHistory()
 	for _, value := range values {
@@ -184,4 +273,8 @@ func intervalPenalty(predicted Range, actual float64) float64 {
 		return width + (actual-float64(predicted.Upper))*10
 	}
 	return width
+}
+
+func rangeContains(predicted Range, actual float64) bool {
+	return actual >= float64(predicted.Lower) && actual <= float64(predicted.Upper)
 }
