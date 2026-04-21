@@ -3,8 +3,8 @@ package predictor
 import (
 	"math"
 
-	"mathskills/internal/model"
-	"mathskills/internal/stats"
+	"guess-it-1/internal/model"
+	"guess-it-1/internal/stats"
 )
 
 const (

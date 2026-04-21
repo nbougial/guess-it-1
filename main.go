@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"mathskills/internal/app"
+	"guess-it-1/internal/app"
 )
 
 func main() {

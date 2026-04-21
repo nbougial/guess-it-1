@@ -7,10 +7,10 @@ import (
 	"os"
 	"strings"
 
-	"mathskills/internal/fsm"
-	"mathskills/internal/model"
-	"mathskills/internal/parser"
-	"mathskills/internal/predictor"
+	"guess-it-1/internal/fsm"
+	"guess-it-1/internal/model"
+	"guess-it-1/internal/parser"
+	"guess-it-1/internal/predictor"
 )
 
 const rollingHistoryLimit = 256

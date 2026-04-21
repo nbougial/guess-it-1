@@ -3,7 +3,7 @@ package predictor
 import (
 	"testing"
 
-	"mathskills/internal/model"
+	"guess-it-1/internal/model"
 )
 
 func BenchmarkPredictNextRange(b *testing.B) {

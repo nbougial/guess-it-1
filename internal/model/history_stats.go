@@ -1,6 +1,6 @@
 package model
 
-import "mathskills/internal/stats"
+import "guess-it-1/internal/stats"
 
 // StatsSummary exposes reusable statistical features for predictor inputs.
 type StatsSummary struct {
