@@ -7,6 +7,7 @@ import (
 )
 
 // Average returns the arithmetic mean of numbers.
+// It answers "what is the typical value if every observation contributes equally?"
 func Average(numbers []float64) (float64, error) {
 	if len(numbers) == 0 {
 		return 0, fmt.Errorf("cannot compute average of empty dataset")
@@ -22,6 +23,8 @@ func Average(numbers []float64) (float64, error) {
 }
 
 // Median returns the middle value (or average of middle pair for even length).
+// Because it depends on ordering rather than magnitude alone, it is often more
+// robust than the average when outliers are present.
 func Median(numbers []float64) (float64, error) {
 	if len(numbers) == 0 {
 		return 0, fmt.Errorf("cannot compute median of empty dataset")
@@ -42,6 +45,7 @@ func Median(numbers []float64) (float64, error) {
 }
 
 // Variance returns population variance (denominator n).
+// This measures how spread out the dataset is around its mean.
 func Variance(numbers []float64) (float64, error) {
 	if len(numbers) == 0 {
 		return 0, fmt.Errorf("cannot compute variance of empty dataset")
@@ -63,6 +67,8 @@ func Variance(numbers []float64) (float64, error) {
 }
 
 // StandardDeviation returns population standard deviation.
+// It is the square root of variance and puts spread back into the same unit as
+// the original observations.
 func StandardDeviation(numbers []float64) (float64, error) {
 	variance, err := Variance(numbers)
 	if err != nil {

@@ -10,6 +10,8 @@ import (
 )
 
 // StreamLine represents one physical line read from a streamed input source.
+// The raw text is preserved exactly as read so parsing policy can decide what
+// to trim or reject, while Number keeps error reporting precise.
 type StreamLine struct {
 	Number int
 	Text   string
@@ -29,6 +31,7 @@ func NewLineReader(r io.Reader) *LineReader {
 }
 
 // ReadLine returns the next input line without its trailing newline.
+// bufio.Scanner strips the newline for us, which matches the parser's needs.
 func (r *LineReader) ReadLine() (StreamLine, error) {
 	if r.scanner.Scan() {
 		r.lineNumber++
@@ -46,12 +49,16 @@ func (r *LineReader) ReadLine() (StreamLine, error) {
 }
 
 // ParseStreamNumber parses one streamed line into a numeric value.
+// The returned bool reports whether the line should be kept: blank lines are
+// not errors, but they also do not produce a numeric value.
 func ParseStreamNumber(line StreamLine) (float64, bool, error) {
 	token := strings.TrimSpace(line.Text)
 	if token == "" {
 		return 0, false, nil
 	}
 
+	// strconv.ParseFloat already rejects malformed tokens such as multiple
+	// numbers separated by spaces, which helps enforce the one-value-per-line rule.
 	n, err := strconv.ParseFloat(token, 64)
 	if err != nil {
 		return 0, false, fmt.Errorf("error: invalid numeric input at line %d: %q", line.Number, token)
@@ -61,6 +68,8 @@ func ParseStreamNumber(line StreamLine) (float64, bool, error) {
 }
 
 // ReadFile loads the raw input file content.
+// This helper remains from the earlier file-based workflow and keeps its
+// error messages deterministic for tests and compatibility.
 func ReadFile(path string) (string, error) {
 	content, err := os.ReadFile(path)
 	if err != nil {
@@ -77,6 +86,8 @@ func ReadFile(path string) (string, error) {
 }
 
 // ParseNumbers converts whitespace-separated tokens into float64 values.
+// It is used by the legacy file-based flow and kept separate from the
+// streaming parser that works line-by-line.
 func ParseNumbers(raw string) ([]float64, error) {
 	// strings.Fields handles spaces, tabs, and newlines as delimiters.
 	tokens := strings.Fields(raw)

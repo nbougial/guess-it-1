@@ -1,6 +1,8 @@
 package fsm
 
-// State represents a single step in the CLI workflow.
+// State represents one node in the application's execution graph.
+// The app loop asks the machine for its current state and then performs the
+// concrete work associated with that state.
 type State string
 
 const (
@@ -67,7 +69,9 @@ func Next(current State, hasError bool) State {
 	}
 }
 
-// Signal describes the outcome of one streaming state execution step.
+// Signal describes what happened while executing a streaming state.
+// Instead of exposing the low-level details of each step, the app loop reports
+// the outcome back to the FSM using one of these normalized signals.
 type Signal string
 
 const (
@@ -82,6 +86,8 @@ const (
 )
 
 // NextStreaming returns the next deterministic state for the streaming workflow.
+// Each transition is explicit so the execution path stays easy to test and
+// there is no hidden control flow in the app loop itself.
 func NextStreaming(current State, signal Signal) State {
 	// Terminal states remain stable.
 	if current == Error || current == Done {
@@ -151,13 +157,15 @@ func (m *Machine) State() State {
 	return m.state
 }
 
-// Transition advances the machine by one step.
+// Transition advances the machine through the legacy graph.
 func (m *Machine) Transition(hasError bool) State {
 	m.state = Next(m.state, hasError)
 	return m.state
 }
 
 // TransitionWithSignal advances the machine according to the streaming FSM graph.
+// The caller executes the current state, turns the result into a Signal, and
+// hands that signal back to the machine to select the next state.
 func (m *Machine) TransitionWithSignal(signal Signal) State {
 	m.state = NextStreaming(m.state, signal)
 	return m.state

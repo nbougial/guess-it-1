@@ -1,6 +1,8 @@
 package model
 
-// History stores observed numeric values in arrival order for prediction features.
+// History stores observed numeric values in arrival order.
+// The predictor reads from this model to derive features such as the latest
+// value, recent windows, and summary statistics.
 type History struct {
 	values  []float64
 	maxSize int
@@ -25,6 +27,8 @@ func NewHistoryWithLimit(maxSize int) *History {
 func (h *History) Append(value float64) {
 	h.values = append(h.values, value)
 	if h.maxSize > 0 && len(h.values) > h.maxSize {
+		// Drop the oldest values once the rolling cap is exceeded so memory use
+		// stays bounded for very large or long-lived input streams.
 		overflow := len(h.values) - h.maxSize
 		h.values = append([]float64(nil), h.values[overflow:]...)
 	}
@@ -35,12 +39,15 @@ func (h *History) Len() int {
 	return len(h.values)
 }
 
-// Values returns a copy of the full history to protect internal state.
+// Values returns a copy of the full history so callers cannot mutate the
+// internal slice stored by the model.
 func (h *History) Values() []float64 {
 	return append([]float64(nil), h.values...)
 }
 
 // Recent returns up to the last n observed values in arrival order.
+// This is the main way the predictor asks for a rolling window without having
+// to understand how the history is stored internally.
 func (h *History) Recent(n int) []float64 {
 	if n <= 0 || len(h.values) == 0 {
 		return []float64{}
@@ -60,6 +67,7 @@ func (h *History) MaxSize() int {
 }
 
 // Last returns the most recent value and whether one exists.
+// The boolean avoids forcing callers to rely on sentinel numeric values.
 func (h *History) Last() (float64, bool) {
 	if len(h.values) == 0 {
 		return 0, false
