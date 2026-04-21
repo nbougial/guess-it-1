@@ -1,179 +1,61 @@
-# guess-it
+# GUESS-IT-1
 
-`guess-it` is a Go command-line program that reads numeric values from `stdin` and, after each accepted value, prints a predicted integer range for the next one.
+## Usage
 
-The module name in this repository is `guess-it-1`.
+You will first need copy the `student/` folder (provided by the student) in
+which you will see the student guessing program along with a file called
+`script.sh`. This file should be an executable shell script that runs the
+student program if you are in the root folder `guess-it/`. The filesystem
+should look somethings like this:
 
-## Project Goal
+```console
+─ guess-it/
+├── ai/
+│   ├── big-range
+│   └── ...
+├── index.html
+├── index.js
+└── ...
+└── student/
+    ├── ...
+    └── script.sh
 
-The program processes a numeric stream one line at a time and outputs predictions in this exact format:
-
-```text
-<lower> <upper>
 ```
 
-Each output line is a guess for the next incoming value.
+To test the student program, these commands should be ran to have the
+dependencies needed and to start the webpage on the port 3000:
 
-## How The Auditor Runs It
-
-This project is intended to be delivered through the `student/` folder.
-
-In the auditor environment, the student program is executed as:
-
-```bash
-./student/script.sh
+```console
+docker compose up
 ```
 
-The auditor sends a dataset to the program through `stdin` and expects:
+After opening your browser of preference in the port
+[3000](http://localhost:3000/), if you try clicking on any of the `Test Data`
+buttons, you will notice that in the Dev Tool/ Console there is a message which
+tells you that you need another guesser besides the student.
 
-- one prediction line per accepted input value
-- exact output format: `<lower> <upper>`
-- integer bounds only
-- newline-terminated output
+## Tested guessers
 
-This repository includes a copied evaluator bundle in [`guess-it-dockerized/`](/home/student/guess-it-1/guess-it-dockerized) so the expected presentation and runtime contract can be inspected locally.
+# Big Range
 
-## Input Contract
+Follow this link: http://localhost:3000/?guesser=big-range
 
-- input source is `stdin`
-- each non-empty line must contain exactly one numeric value
-- leading and trailing whitespace are trimmed before parsing
-- blank or whitespace-only lines are ignored
+# Average
 
-Valid example:
+Follow this link: http://localhost:3000/?guesser=average
 
-```text
-189
-113
-121
-```
+# Median
 
-Invalid example:
+Follow this link: http://localhost:3000/?guesser=median
 
-```text
-189
-abc
-121
-```
+# nic
 
-## Output Contract
+Follow this link: http://localhost:3000/?guesser=nic
 
-- one line is printed for each accepted input value
-- exact format: `<lower> <upper>`
-- `lower` and `upper` are integers
-- output is machine-parseable
 
-Example:
+After that, choose which of the random data set to test. After that you can
+wait for the program to test all of the values (boooooring), or you can click
+`Quick` to skip the waiting and be presented with the results.
 
-```bash
-printf "10\n20\n30\n40\n" | go run .
-```
-
-Example output:
-
-```text
-9 11
-18 30
-24 40
-31 49
-```
-
-## Error Handling
-
-The program exits non-zero and writes errors to `stderr` for:
-
-- unexpected CLI arguments
-- invalid numeric input
-- stdin read failures
-- stdout write failures
-- unexpected internal failures
-
-Current error text examples:
-
-```text
-error: expected no arguments: input is read from stdin
-error: invalid numeric input at line 2: "abc"
-error: failed to read stdin
-error: failed to write output
-error: internal failure
-```
-
-## Implementation Overview
-
-The CLI is structured around a streaming finite state machine:
-
-```text
-Start -> ReadInput -> ParseValue -> UpdateHistory -> PredictRange -> RenderOutput
-```
-
-Main responsibilities:
-
-- [`main.go`](/home/student/guess-it-1/main.go:1): minimal entrypoint
-- [`internal/app/app.go`](/home/student/guess-it-1/internal/app/app.go:1): orchestration loop
-- [`internal/fsm/fsm.go`](/home/student/guess-it-1/internal/fsm/fsm.go:1): deterministic state transitions
-- [`internal/parser/parser.go`](/home/student/guess-it-1/internal/parser/parser.go:1): line reading and numeric parsing
-- [`internal/model/`](/home/student/guess-it-1/internal/model): bounded history and statistical summaries
-- [`internal/predictor/`](/home/student/guess-it-1/internal/predictor): prediction logic and output formatting
-- [`internal/stats/stats.go`](/home/student/guess-it-1/internal/stats/stats.go:1): average, median, variance, and standard deviation helpers
-
-The predictor is heuristic-based and uses recent mean, median, trend, volatility, and spread signals to generate deterministic ranges.
-
-## Student Packaging
-
-Important files for the evaluator setup:
-
-- [`student/`](/home/student/guess-it-1/student): packaged runtime version of the project
-- [`student/script.sh`](/home/student/guess-it-1/student/script.sh:1): student entrypoint used by the auditor
-- [`script.sh`](/home/student/guess-it-1/script.sh:1): thin root wrapper that delegates to `./student/script.sh`
-
-The `student/script.sh` runner builds the binary when needed and then executes it.
-
-## Development
-
-Run locally:
-
-```bash
-go run .
-```
-
-Run tests:
-
-```bash
-go test ./...
-```
-
-Run benchmarks:
-
-```bash
-go test -run '^$' -bench . ./internal/app ./internal/predictor
-```
-
-If your environment has a read-only default Go build cache, use a writable cache path:
-
-```bash
-env GOCACHE=/tmp/go-build-cache-guess-it-1 go test ./...
-```
-
-## Repository Layout
-
-```text
-guess-it-1/
-├── README.md
-├── docs/
-├── guess-it-dockerized/
-├── go.mod
-├── main.go
-├── script.sh
-├── student/
-│   ├── go.mod
-│   ├── main.go
-│   ├── script.sh
-│   └── internal/
-└── internal/
-    ├── app/
-    ├── fsm/
-    ├── model/
-    ├── parser/
-    ├── predictor/
-    └── stats/
-```
+Since the website uses big data sets, we advise you to clear the displays
+clicking on the `Clean` button after each test.
